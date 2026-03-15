@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PranaYuv — Hospital Management Screen</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0D9488;--teal2:#14B8A6;--teal3:#5EEAD4;--teal-bg:#F0FDFA;--teal-border:#99F6E4;
+  --blue:#3B82F6;--blue-bg:#EFF6FF;
+  --green:#10B981;--green-bg:#ECFDF5;
+  --orange:#F59E0B;--orange-bg:#FFFBEB;
+  --red:#EF4444;--red-bg:#FEF2F2;
+  --purple:#8B5CF6;--purple-bg:#F5F3FF;
+  --gray-50:#F8FAFC;--gray-100:#F1F5F9;--gray-200:#E2E8F0;--gray-300:#CBD5E1;
+  --gray-400:#94A3B8;--gray-500:#64748B;--gray-600:#475569;--gray-700:#334155;
+  --gray-800:#1E293B;--gray-900:#0F172A;--white:#FFFFFF;
+  --sidebar:220px;--header:58px;
+  --shadow:0 1px 3px rgba(15,23,42,.05),0 4px 16px rgba(15,23,42,.06);
+  --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+  --font:'Plus Jakarta Sans',sans-serif;
+}
+body{font-family:var(--font);background:var(--gray-50);color:var(--gray-800);min-height:100vh;-webkit-font-smoothing:antialiased}
+svg{display:inline-block;vertical-align:middle;flex-shrink:0}
+
+/* ═══ HEADER ═══ */
+.hdr{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--header);background:var(--white);border-bottom:1px solid var(--gray-200);display:flex;align-items:center;padding:0 20px;gap:14px;box-shadow:var(--shadow-sm)}
+.logo{display:flex;align-items:center;gap:9px;min-width:calc(var(--sidebar) - 20px);text-decoration:none}
+.logo-mark{width:34px;height:34px;border-radius:8px;background:linear-gradient(140deg,var(--teal2),#0ea5e9);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-name{font-size:16px;font-weight:800;color:var(--teal);letter-spacing:-.4px}
+.logo-tag{font-size:9.5px;font-weight:500;color:var(--gray-400);text-transform:uppercase;letter-spacing:.7px}
+.view-toggle{display:flex;background:var(--gray-100);border-radius:8px;padding:3px;gap:2px}
+.vt{padding:5px 13px;border:none;border-radius:6px;font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;color:var(--gray-500);background:transparent;display:flex;align-items:center;gap:5px;transition:all .18s}
+.vt.on{background:var(--white);color:var(--gray-700);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.hdr-search{flex:1;max-width:300px;margin-left:auto;position:relative}
+.hdr-search input{width:100%;padding:6px 12px 6px 33px;border:1px solid var(--gray-200);border-radius:8px;font-family:var(--font);font-size:12.5px;color:var(--gray-600);background:var(--gray-50);outline:none}
+.hdr-search .si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--gray-400)}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.icon-btn{width:33px;height:33px;border-radius:8px;background:var(--gray-100);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--gray-500);position:relative}
+.notif-dot{position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--teal2);border:1.5px solid var(--white)}
+.user-pill{display:flex;align-items:center;gap:8px;padding:3px 10px 3px 3px;background:var(--gray-100);border-radius:30px;cursor:pointer}
+.u-av{width:27px;height:27px;border-radius:50%;background:linear-gradient(135deg,var(--teal2),#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff}
+.u-name{font-size:12px;font-weight:700;color:var(--gray-700)}
+.u-role{font-size:10px;color:var(--gray-400)}
+
+/* ═══ LAYOUT ═══ */
+.app{display:flex;margin-top:var(--header);min-height:calc(100vh - var(--header))}
+
+/* ═══ SIDEBAR ═══ */
+.sidebar{width:var(--sidebar);flex-shrink:0;background:var(--white);border-right:1px solid var(--gray-200);position:fixed;top:var(--header);left:0;bottom:0;display:flex;flex-direction:column;padding:16px 10px;overflow-y:auto}
+.nav-sect{font-size:9.5px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.9px;padding:8px 8px 5px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--gray-600);cursor:pointer;transition:all .15s;text-decoration:none}
+.nav-item:hover{background:var(--gray-100);color:var(--gray-800)}
+.nav-item.active{background:var(--teal-bg);color:var(--teal);font-weight:700}
+.nav-badge{margin-left:auto;background:var(--teal);color:#fff;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:20px;min-width:18px;text-align:center}
+.nav-div{height:1px;background:var(--gray-200);margin:8px 0}
+.ni{width:26px;height:26px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1}
+.pat-cell{margin-top:auto;display:flex;align-items:center;gap:9px;padding:11px 10px;border-radius:9px;background:var(--gray-50);cursor:pointer;border:1px solid var(--gray-200)}
+.pat-av{width:32px;height:32px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--teal),#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff}
+.online-pill{display:inline-flex;align-items:center;gap:3px;color:var(--green);font-weight:600;font-size:10px}
+.online-pill::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block}
+
+/* ═══ MAIN ═══ */
+.main{margin-left:var(--sidebar);flex:1;padding:22px 22px 40px;display:flex;flex-direction:column;gap:18px}
+
+/* Page heading */
+.pg-head{display:flex;align-items:center;justify-content:space-between}
+.pg-head h1{font-size:20px;font-weight:800;color:var(--gray-900);letter-spacing:-.3px}
+.pg-head .sub{font-size:12px;color:var(--gray-400);margin-top:2px}
+.btn-p{display:inline-flex;align-items:center;gap:7px;padding:8px 17px;background:var(--teal);color:#fff;border:none;border-radius:8px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(13,148,136,.28)}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;background:var(--gray-100);padding:3px;border-radius:10px;width:fit-content}
+.tab{padding:6px 16px;border-radius:7px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--gray-500);font-family:var(--font);transition:all .15s;display:flex;align-items:center;gap:6px}
+.tab.on{background:var(--white);color:var(--gray-800);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.tab-dot{width:6px;height:6px;border-radius:50%}
+
+/* Stats row */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.sc{background:var(--white);border-radius:10px;padding:14px 15px;box-shadow:var(--shadow);display:flex;align-items:center;gap:11px}
+.sc-ico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sc-val{font-size:20px;font-weight:800;color:var(--gray-900);line-height:1}
+.sc-lbl{font-size:10.5px;font-weight:600;color:var(--gray-400);margin-top:2px}
+.sc-sub{font-size:10px;margin-top:3px;font-weight:600}
+
+/* Main grid */
+.grid3{display:grid;grid-template-columns:1fr 1fr 360px;gap:16px;align-items:start}
+.grid2{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px}
+
+/* Card */
+.card{background:var(--white);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:15px 18px 0}
+.ch-title{font-size:14px;font-weight:800;color:var(--gray-900)}
+.ch-sub{font-size:11.5px;color:var(--gray-400);margin-top:1px}
+.cb{padding:13px 18px 16px}
+.link-btn{font-size:11.5px;font-weight:700;color:var(--teal);background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:6px}
+
+/* ═══ BED MAP ═══ */
+.ward-label{font-size:10px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.bed-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:14px}
+.bed{border-radius:8px;padding:8px 6px;text-align:center;cursor:pointer;border:1.5px solid transparent;transition:all .15s;position:relative}
+.bed:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.1)}
+.bed-num{font-size:11px;font-weight:800;color:inherit;display:block}
+.bed-name{font-size:9px;font-weight:500;color:inherit;opacity:.75;display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bed-tag{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%}
+
+.bed.occupied{background:#ECFDF5;border-color:#6EE7B7;color:#065F46}
+.bed.occupied .bed-tag{background:var(--green)}
+.bed.free{background:#F0FDFA;border-color:var(--teal-border);color:var(--teal)}
+.bed.free .bed-tag{background:var(--teal2)}
+.bed.discharge{background:#FEF3C7;border-color:#FCD34D;color:#78350F}
+.bed.discharge .bed-tag{background:var(--orange)}
+.bed.maintenance{background:#F1F5F9;border-color:var(--gray-300);color:var(--gray-500)}
+.bed.maintenance .bed-tag{background:var(--gray-400)}
+.bed.critical{background:#FEF2F2;border-color:#FCA5A5;color:#7F1D1D}
+.bed.critical .bed-tag{background:var(--red)}
+
+.bed-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+.bl-item{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--gray-500);font-weight:500}
+.bl-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* ═══ PATIENT TABLE ═══ */
+.ptable{width:100%;border-collapse:collapse}
+.ptable th{font-size:10px;font-weight:700;color:var(--gray-400);text-transform:uppercase;letter-spacing:.6px;padding:8px 10px;border-bottom:1px solid var(--gray-100);text-align:left;background:var(--gray-50)}
+.ptable td{font-size:12px;padding:10px 10px;border-bottom:1px solid var(--gray-100);color:var(--gray-700);vertical-align:middle}
+.ptable tr:last-child td{border-bottom:none}
+.ptable tr:hover td{background:var(--gray-50)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+.b-green{background:var(--green-bg);color:#065F46}
+.b-orange{background:var(--orange-bg);color:#78350F}
+.b-red{background:var(--red-bg);color:#7F1D1D}
+.b-blue{background:var(--blue-bg);color:#1E3A8A}
+.b-purple{background:var(--purple-bg);color:#4C1D95}
+.b-gray{background:var(--gray-100);color:var(--gray-600)}
+.pt-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0}
+.pt-row{display:flex;align-items:center;gap:8px}
+.pt-name{font-size:12.5px;font-weight:700;color:var(--gray-800)}
+.pt-id{font-size:10px;color:var(--gray-400)}
+.action-btn{padding:4px 10px;border-radius:6px;font-size:10.5px;font-weight:700;cursor:pointer;border:none;font-family:var(--font)}
+.ab-teal{background:var(--teal-bg);color:var(--teal)}
+.ab-red{background:var(--red-bg);color:var(--red)}
+.ab-orange{background:var(--orange-bg);color:#78350F}
+
+/* ═══ DISCHARGE PANEL ═══ */
+.disc-card{border:1px solid var(--gray-200);border-radius:9px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:all .16s}
+.disc-card:hover{border-color:var(--teal-border);box-shadow:0 2px 10px rgba(13,148,136,.09)}
+.disc-card:last-child{margin-bottom:0}
+.disc-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.disc-name{font-size:13px;font-weight:700;color:var(--gray-800)}
+.disc-meta{font-size:11px;color:var(--gray-400)}
+.disc-row{display:flex;justify-content:space-between;font-size:11.5px;margin-top:4px}
+.disc-lbl{color:var(--gray-400);font-weight:500}
+.disc-val{color:var(--gray-700);font-weight:600}
+.disc-total{display:flex;justify-content:space-between;padding-top:8px;margin-top:8px;border-top:1px dashed var(--gray-200)}
+.disc-total-lbl{font-size:12px;font-weight:700;color:var(--gray-700)}
+.disc-total-val{font-size:14px;font-weight:800;color:var(--teal)}
+.disc-actions{display:flex;gap:6px;margin-top:10px}
+
+/* ═══ MEDICINE TABLE ═══ */
+.med-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--gray-100)}
+.med-row:last-child{border-bottom:none}
+.med-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.med-name{font-size:12.5px;font-weight:700;color:var(--gray-800)}
+.med-meta{font-size:10.5px;color:var(--gray-400);margin-top:1px}
+.med-right{margin-left:auto;text-align:right}
+.med-qty{font-size:13px;font-weight:800;color:var(--gray-800)}
+.med-used{font-size:10px;color:var(--gray-400)}
+.progress-bar{height:5px;border-radius:3px;background:var(--gray-100);margin-top:4px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width .3s}
+
+/* ═══ REPORTS ═══ */
+.report-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--gray-100)}
+.report-item:last-child{border-bottom:none}
+.rep-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rep-name{font-size:12.5px;font-weight:700;color:var(--gray-800)}
+.rep-meta{font-size:10.5px;color:var(--gray-400);margin-top:1px}
+.rep-right{margin-left:auto;text-align:right}
+.rep-status{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+
+/* ═══ MINI CHART ═══ */
+.chart-wrap{position:relative;height:120px;display:flex;align-items:flex-end;gap:6px;padding:0 4px}
+.bar-group{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
+.bar{border-radius:4px 4px 0 0;width:100%;transition:height .3s}
+.bar-lbl{font-size:9px;color:var(--gray-400);font-weight:600}
+.chart-line{position:absolute;left:4px;right:4px;border-top:1px dashed var(--gray-200)}
+
+/* ═══ TIMELINE ═══ */
+.tl-row{display:flex;gap:10px;padding-bottom:12px;position:relative}
+.tl-row::before{content:'';position:absolute;left:38px;top:18px;bottom:0;width:1.5px;background:var(--gray-200)}
+.tl-row:last-child::before{display:none}
+.tl-row:last-child{padding-bottom:0}
+.tl-time{width:32px;font-size:10px;font-weight:700;color:var(--gray-400);text-align:right;padding-top:2px;flex-shrink:0}
+.tl-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;margin-top:3px;border:2px solid var(--white)}
+.tl-t{color:var(--teal);box-shadow:0 0 0 1.5px var(--teal)}
+.tl-o{color:var(--orange);box-shadow:0 0 0 1.5px var(--orange)}
+.tl-r{color:var(--red);box-shadow:0 0 0 1.5px var(--red)}
+.tl-b{color:var(--blue);box-shadow:0 0 0 1.5px var(--blue)}
+.tl-name{font-size:12px;font-weight:700;color:var(--gray-800)}
+.tl-desc{font-size:10.5px;color:var(--gray-400);margin-top:1px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <a class="logo" href="#">
+    <div class="logo-mark">
+      <svg width="18" height="18" viewBox="0 0 110 110" fill="none">
+        <defs>
+          <linearGradient id="hgP" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="rgba(255,255,255,.7)"/></linearGradient>
+          <linearGradient id="hgV" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="rgba(255,255,255,.8)"/></linearGradient>
+        </defs>
+        <path d="M13 14 L13 76 Q13 92 27 92 Q41 92 41 76 L41 60 L27 60 L27 78 Q27 81 27 81 Q22 81 22 76 L22 24 Z" fill="url(#hgP)"/>
+        <path d="M22 24 L41 24 Q56 24 56 40 Q56 53 41 55 L22 55 Z" fill="url(#hgP)"/>
+        <path d="M27 30 L40 30 Q49 30 49 40 Q49 49 40 50 L27 50 Z" fill="rgba(0,0,0,.2)"/>
+        <path d="M55 14 L69 68 L63 92 L49 14 Z" fill="url(#hgV)"/>
+        <path d="M69 68 L83 14 L93 14 L75 92 L63 92 Z" fill="url(#hgV)" opacity=".85"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-name">PranaYuv</div>
+      <div class="logo-tag">Hospital Management</div>
+    </div>
+  </a>
+
+  <div class="view-toggle">
+    <button class="vt on">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      Admin View
+    </button>
+    <button class="vt">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Patient View
+    </button>
+  </div>
+
+  <div class="hdr-search">
+    <span class="si"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+    <input type="text" placeholder="Search patients, beds, reports…"/>
+  </div>
+
+  <div class="hdr-right">
+    <button class="icon-btn">
+      <span class="notif-dot"></span>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </button>
+    <button class="icon-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    </button>
+    <div class="user-pill">
+      <div class="u-av">DR</div>
+      <div><div class="u-name">Dr. Riya Sharma</div><div class="u-role">Senior Admin</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="nav-sect">Overview</div>
+  <a class="nav-item" href="#"><span class="ni" style="background:#E0F2FE">🟦</span>Dashboard</a>
+  <a class="nav-item" href="#"><span class="ni" style="background:#EFF6FF">👥</span>All Patients<span class="nav-badge">24</span></a>
+  <a class="nav-item" href="#"><span class="ni" style="background:#F0FDF4">📋</span>Medical Records</a>
+
+  <div class="nav-div"></div>
+  <div class="nav-sect">Clinical</div>
+  <a class="nav-item" href="#"><span class="ni" style="background:#FFF7ED">💊</span>Medications</a>
+  <a class="nav-item" href="#"><span class="ni" style="background:#F0FDF4">🧪</span>Lab Results</a>
+  <a class="nav-item" href="#"><span class="ni" style="background:#FFF7ED">📅</span>Appointments<span class="nav-badge">7</span></a>
+  <a class="nav-item active" href="#"><span class="ni" style="background:#F0FDFA">🛏️</span>Bed Management</a>
+
+  <div class="nav-div"></div>
+  <div class="nav-sect">Management</div>
+  <a class="nav-item" href="#"><span class="ni" style="background:#FEF9C3">📊</span>Analytics</a>
+  <a class="nav-item" href="#"><span class="ni" style="background:#F0FDFA">💳</span>Billing</a>
+  <a class="nav-item" href="#"><span class="ni" style="background:#F5F3FF">⚙️</span>Settings</a>
+
+  <div class="nav-div" style="margin-top:auto"></div>
+  <div class="pat-cell">
+    <div class="pat-av">DR</div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--gray-700)">Dr. Riya Sharma</div>
+      <div style="font-size:10px;color:var(--gray-400);display:flex;align-items:center;gap:4px;margin-top:1px">Senior Admin · <span class="online-pill">Online</span></div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- PAGE HEADING -->
+  <div class="pg-head">
+    <div>
+      <h1>Hospital Management</h1>
+      <p class="sub">Sunday, 15 March 2026 &nbsp;·&nbsp; MediCore Hospital &nbsp;·&nbsp; All Wards</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-p" style="background:var(--white);color:var(--gray-600);border:1px solid var(--gray-200);box-shadow:none">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export Report
+      </button>
+      <button class="btn-p">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Admit Patient
+      </button>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab on"><span class="tab-dot" style="background:var(--teal)"></span>Bed Management</button>
+    <button class="tab"><span class="tab-dot" style="background:var(--orange)"></span>Discharge &amp; Billing</button>
+    <button class="tab"><span class="tab-dot" style="background:var(--purple)"></span>Medicine Consumption</button>
+    <button class="tab"><span class="tab-dot" style="background:var(--blue)"></span>Reports</button>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="stats">
+    <div class="sc">
+      <div class="sc-ico" style="background:var(--teal-bg)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div><div class="sc-val">48</div><div class="sc-lbl">Total Beds</div><div class="sc-sub" style="color:var(--green)">Ward A+B+C</div></div>
+    </div>
+    <div class="sc">
+      <div class="sc-ico" style="background:var(--green-bg)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div><div class="sc-val">32</div><div class="sc-lbl">Occupied</div><div class="sc-sub" style="color:var(--green)">↑ 67% occupancy</div></div>
+    </div>
+    <div class="sc">
+      <div class="sc-ico" style="background:var(--teal-bg)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div><div class="sc-val">11</div><div class="sc-lbl">Available</div><div class="sc-sub" style="color:var(--teal)">Ready to admit</div></div>
+    </div>
+    <div class="sc">
+      <div class="sc-ico" style="background:var(--orange-bg)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="1.8" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </div>
+      <div><div class="sc-val">6</div><div class="sc-lbl">Discharges Today</div><div class="sc-sub" style="color:var(--orange)">₹2.4L pending</div></div>
+    </div>
+    <div class="sc">
+      <div class="sc-ico" style="background:var(--red-bg)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div><div class="sc-val">3</div><div class="sc-lbl">Critical</div><div class="sc-sub" style="color:var(--red)">Needs attention</div></div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID: Bed Map + Patient List + Right Panel -->
+  <div class="grid3">
+
+    <!-- BED MAP -->
+    <div class="col">
+      <div class="card">
+        <div class="ch">
+          <div><div class="ch-title">Ward Bed Map</div><div class="ch-sub">Live status · 48 total beds</div></div>
+          <select style="font-family:var(--font);font-size:12px;font-weight:600;color:var(--gray-600);border:1px solid var(--gray-200);border-radius:7px;padding:4px 8px;background:var(--gray-50);outline:none">
+            <option>All Wards</option><option>Ward A</option><option>Ward B</option><option>Ward C</option>
+          </select>
+        </div>
+        <div class="cb">
+          <div class="ward-label">Ward A — General</div>
+          <div class="bed-grid">
+            <div class="bed occupied"><div class="bed-tag"></div><span class="bed-num">A01</span><span class="bed-name">Arjun R.</span></div>
+            <div class="bed occupied"><div class="bed-tag"></div><span class="bed-num">A02</span><span class="bed-name">Meena S.</span></div>
+            <div class="bed free"><div class="bed-tag"></div><span class="bed-num">A03</span><span class="bed-name">Available</span></div>
+            <div class="bed discharge"><div class="bed-tag"></div><span class="bed-num">A04</span><span class="bed-name">Rahul K.</span></div>
+            <div class="bed occupied"><div class="bed-tag"></div><span class="bed-num">A05</span><span class="bed-name">Priya M.</span></div>
+            <div class="bed free"><div class="bed-tag"></div><span class="bed-num">A06</span><span class="bed-name">Available</span></div>
+            <div class="bed critical"><div class="bed-tag"></div><span class="bed-num">A07</span><span class="bed-name">Suresh T.</span></div>
+            <div class="bed occupied"><div class="bed-tag"></div><span class="bed-num">A08</span><span class="bed-name">Anita P.</span></div>
+            <div class="bed maintenance"><div class="bed-tag"></div><span class="bed-num">A09</span><span class="bed-name">Maintenance</span></div>
+            <div class="bed occupied"><div class="bed-tag"></div><span class="bed-num">A10</span><span class="bed-name">Vijay N.</span></div>
+            <div class="bed free"><div class="bed-tag"></div><span class="bed-num">A11</span><span class="bed-name">Available</span></div>
+            <div class="bed occupied"><div class="bed-tag"></div><span class="bed-num">A12</span><span class="bed-name">Kavya L.</span></div>
+          </div>
+
+          <div class="ward-label">Ward B — Endocrinology</div>
+          <div class="bed-grid">
+            <div class="bed critical"><div class="bed-tag"></div><span class="bed-num">B01</span><span class="bed-name">Deepak M.</span></div>
+            <div class="bed occupied"><div class="bed-tag"></div><span class="bed-num">B02</span><span class="bed-name">Sunita R.</span></div>
+            <div class="bed occupied"><div class="bed-tag"></div><span class="bed-num">B03</span><span class="bed-name">Harish K.</span></div>
+            <div class="bed occupied"><div class="bed-tag"></div><span class="bed-num">B04</span><span class="bed-name">Arjun R.</span></div>
+            <div class="bed discharge"><div class="bed-tag"></div><span class="bed-num">B05</span><span class="bed-name">Ritu S.</span></div>
+            <div class="bed free"><div class="bed-tag"></div><span class="bed-num">B06</span><span class="bed-name">Available</span></div>
+            <div class="bed occupied"><div class="bed-tag"></div><span class="bed-num">B07</span><span class="bed-name">Nisha P.</span></div>
+            <div class="bed critical"><div class="bed-tag"></div><span class="bed-num">B08</span><span class="bed-name">Amit V.</span></div>
+          </div>
+
+          <div class="ward-label">Ward C — Cardiology</div>
+          <div class="bed-grid">
+            <div class="bed occupied"><div class="bed-tag"></div><span class="bed-num">C01</span><span class="bed-name">Geeta S.</span></div>
+            <div class="bed free"><div class="bed-tag"></div><span class="bed-num">C02</span><span class="bed-name">Available</span></div>
+            <div class="bed discharge"><div class="bed-tag"></div><span class="bed-num">C03</span><span class="bed-name">Mohan L.</span></div>
+            <div class="bed occupied"><div class="bed-tag"></div><span class="bed-num">C04</span><span class="bed-name">Rekha T.</span></div>
+            <div class="bed free"><div class="bed-tag"></div><span class="bed-num">C05</span><span class="bed-name">Available</span></div>
+            <div class="bed maintenance"><div class="bed-tag"></div><span class="bed-num">C06</span><span class="bed-name">Cleaning</span></div>
+          </div>
+
+          <div class="bed-legend">
+            <div class="bl-item"><div class="bl-dot" style="background:var(--green)"></div>Occupied</div>
+            <div class="bl-item"><div class="bl-dot" style="background:var(--teal2)"></div>Available</div>
+            <div class="bl-item"><div class="bl-dot" style="background:var(--orange)"></div>Pending Discharge</div>
+            <div class="bl-item"><div class="bl-dot" style="background:var(--red)"></div>Critical</div>
+            <div class="bl-item"><div class="bl-dot" style="background:var(--gray-400)"></div>Maintenance</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT LIST -->
+    <div class="col">
+      <div class="card">
+        <div class="ch">
+          <div><div class="ch-title">Admitted Patients</div><div class="ch-sub">32 active · Today</div></div>
+          <button class="link-btn">View All</button>
+        </div>
+        <div style="padding:0 0 4px">
+          <table class="ptable">
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Bed</th>
+                <th>Condition</th>
+                <th>Days</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="pt-row"><div class="pt-av" style="background:linear-gradient(135deg,#0d9488,#0ea5e9)">AR</div><div><div class="pt-name">Arjun Rawal</div><div class="pt-id">PT-0041</div></div></div></td>
+                <td><span style="font-weight:700;color:var(--teal)">B04</span></td>
+                <td><span class="badge b-orange">Diabetes T2</span></td>
+                <td>5</td>
+                <td><span class="badge b-blue">Monitoring</span></td>
+                <td><button class="action-btn ab-teal">View</button></td>
+              </tr>
+              <tr>
+                <td><div class="pt-row"><div class="pt-av" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)">MS</div><div><div class="pt-name">Meena Sharma</div><div class="pt-id">PT-0038</div></div></div></td>
+                <td><span style="font-weight:700;color:var(--teal)">A02</span></td>
+                <td><span class="badge b-red">Hypertension</span></td>
+                <td>3</td>
+                <td><span class="badge b-orange">Pending DC</span></td>
+                <td><button class="action-btn ab-orange">Discharge</button></td>
+              </tr>
+              <tr>
+                <td><div class="pt-row"><div class="pt-av" style="background:linear-gradient(135deg,#f97316,#fbbf24)">ST</div><div><div class="pt-name">Suresh Tiwari</div><div class="pt-id">PT-0035</div></div></div></td>
+                <td><span style="font-weight:700;color:var(--red)">A07</span></td>
+                <td><span class="badge b-red">Cardiac Arrest</span></td>
+                <td>1</td>
+                <td><span class="badge b-red">Critical</span></td>
+                <td><button class="action-btn ab-red">Alert</button></td>
+              </tr>
+              <tr>
+                <td><div class="pt-row"><div class="pt-av" style="background:linear-gradient(135deg,#10b981,#0ea5e9)">RK</div><div><div class="pt-name">Rahul Kumar</div><div class="pt-id">PT-0040</div></div></div></td>
+                <td><span style="font-weight:700;color:var(--orange)">A04</span></td>
+                <td><span class="badge b-green">Post Surgery</span></td>
+                <td>7</td>
+                <td><span class="badge b-orange">Ready DC</span></td>
+                <td><button class="action-btn ab-orange">Discharge</button></td>
+              </tr>
+              <tr>
+                <td><div class="pt-row"><div class="pt-av" style="background:linear-gradient(135deg,#3b82f6,#8b5cf6)">PM</div><div><div class="pt-name">Priya Mehta</div><div class="pt-id">PT-0039</div></div></div></td>
+                <td><span style="font-weight:700;color:var(--teal)">A05</span></td>
+                <td><span class="badge b-purple">Neurological</span></td>
+                <td>4</td>
+                <td><span class="badge b-blue">Monitoring</span></td>
+                <td><button class="action-btn ab-teal">View</button></td>
+              </tr>
+              <tr>
+                <td><div class="pt-row"><div class="pt-av" style="background:linear-gradient(135deg,#ef4444,#f97316)">AV</div><div><div class="pt-name">Amit Verma</div><div class="pt-id">PT-0037</div></div></div></td>
+                <td><span style="font-weight:700;color:var(--red)">B08</span></td>
+                <td><span class="badge b-red">ICU — Sepsis</span></td>
+                <td>2</td>
+                <td><span class="badge b-red">Critical</span></td>
+                <td><button class="action-btn ab-red">Alert</button></td>
+              </tr>
+              <tr>
+                <td><div class="pt-row"><div class="pt-av" style="background:linear-gradient(135deg,#0d9488,#6ee7b7)">GS</div><div><div class="pt-name">Geeta Singh</div><div class="pt-id">PT-0036</div></div></div></td>
+                <td><span style="font-weight:700;color:var(--teal)">C01</span></td>
+                <td><span class="badge b-orange">Arrhythmia</span></td>
+                <td>6</td>
+                <td><span class="badge b-blue">Monitoring</span></td>
+                <td><button class="action-btn ab-teal">View</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MEDICINE CONSUMPTION -->
+      <div class="card">
+        <div class="ch">
+          <div><div class="ch-title">Medicine Consumption</div><div class="ch-sub">Today · Ward-wise usage</div></div>
+          <button class="link-btn">Full Report</button>
+        </div>
+        <div class="cb">
+          <div class="med-row">
+            <div class="med-icon" style="background:#FFF7ED">💊</div>
+            <div>
+              <div class="med-name">Metformin 500mg</div>
+              <div class="med-meta">Diabetes · Ward B · 12 patients</div>
+              <div class="progress-bar" style="width:140px"><div class="progress-fill" style="width:78%;background:var(--teal)"></div></div>
+            </div>
+            <div class="med-right"><div class="med-qty">156 tabs</div><div class="med-used">78% of stock</div></div>
+          </div>
+          <div class="med-row">
+            <div class="med-icon" style="background:#EFF6FF">💉</div>
+            <div>
+              <div class="med-name">Insulin Glargine</div>
+              <div class="med-meta">Endocrine · Ward B · 8 patients</div>
+              <div class="progress-bar" style="width:140px"><div class="progress-fill" style="width:52%;background:var(--blue)"></div></div>
+            </div>
+            <div class="med-right"><div class="med-qty">48 vials</div><div class="med-used">52% of stock</div></div>
+          </div>
+          <div class="med-row">
+            <div class="med-icon" style="background:#FEF2F2">🩸</div>
+            <div>
+              <div class="med-name">Heparin 5000U</div>
+              <div class="med-meta">Cardiology · Ward C · 5 patients</div>
+              <div class="progress-bar" style="width:140px"><div class="progress-fill" style="width:88%;background:var(--red)"></div></div>
+            </div>
+            <div class="med-right"><div class="med-qty">30 inj</div><div class="med-used" style="color:var(--red)">⚠ 88% — reorder</div></div>
+          </div>
+          <div class="med-row">
+            <div class="med-icon" style="background:#F5F3FF">💊</div>
+            <div>
+              <div class="med-name">Amlodipine 5mg</div>
+              <div class="med-meta">BP Control · All Wards · 18 patients</div>
+              <div class="progress-bar" style="width:140px"><div class="progress-fill" style="width:41%;background:var(--purple)"></div></div>
+            </div>
+            <div class="med-right"><div class="med-qty">180 tabs</div><div class="med-used">41% of stock</div></div>
+          </div>
+          <div class="med-row">
+            <div class="med-icon" style="background:#ECFDF5">🧴</div>
+            <div>
+              <div class="med-name">Normal Saline IV</div>
+              <div class="med-meta">Hydration · All Wards · 22 patients</div>
+              <div class="progress-bar" style="width:140px"><div class="progress-fill" style="width:65%;background:var(--green)"></div></div>
+            </div>
+            <div class="med-right"><div class="med-qty">88 bags</div><div class="med-used">65% of stock</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="col">
+
+      <!-- DISCHARGE & BILLING -->
+      <div class="card">
+        <div class="ch">
+          <div><div class="ch-title">Pending Discharges</div><div class="ch-sub">6 today · Final billing</div></div>
+          <span style="font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--orange-bg);color:#78350F">₹2.4L due</span>
+        </div>
+        <div class="cb">
+          <div class="disc-card">
+            <div class="disc-head">
+              <div class="pt-av" style="background:linear-gradient(135deg,#0d9488,#0ea5e9);width:32px;height:32px;font-size:10px">MS</div>
+              <div>
+                <div class="disc-name">Meena Sharma</div>
+                <div class="disc-meta">PT-0038 · Ward A02 · 3 days</div>
+              </div>
+              <span class="badge b-orange" style="margin-left:auto">Pending</span>
+            </div>
+            <div class="disc-row"><span class="disc-lbl">Room Charges</span><span class="disc-val">₹ 9,000</span></div>
+            <div class="disc-row"><span class="disc-lbl">Doctor Fees</span><span class="disc-val">₹ 4,500</span></div>
+            <div class="disc-row"><span class="disc-lbl">Medicines</span><span class="disc-val">₹ 2,340</span></div>
+            <div class="disc-row"><span class="disc-lbl">Lab &amp; Tests</span><span class="disc-val">₹ 3,800</span></div>
+            <div class="disc-total">
+              <span class="disc-total-lbl">Total Bill</span>
+              <span class="disc-total-val">₹ 19,640</span>
+            </div>
+            <div class="disc-actions">
+              <button class="action-btn ab-teal" style="flex:1;padding:6px">View Full Bill</button>
+              <button class="btn-p" style="flex:1;padding:6px 10px;font-size:11px;justify-content:center">Process &amp; DC</button>
+            </div>
+          </div>
+
+          <div class="disc-card">
+            <div class="disc-head">
+              <div class="pt-av" style="background:linear-gradient(135deg,#10b981,#0ea5e9);width:32px;height:32px;font-size:10px">RK</div>
+              <div>
+                <div class="disc-name">Rahul Kumar</div>
+                <div class="disc-meta">PT-0040 · Ward A04 · 7 days</div>
+              </div>
+              <span class="badge b-green" style="margin-left:auto">Ready</span>
+            </div>
+            <div class="disc-row"><span class="disc-lbl">Room Charges</span><span class="disc-val">₹ 21,000</span></div>
+            <div class="disc-row"><span class="disc-lbl">Surgery</span><span class="disc-val">₹ 45,000</span></div>
+            <div class="disc-row"><span class="disc-lbl">Medicines</span><span class="disc-val">₹ 8,720</span></div>
+            <div class="disc-row"><span class="disc-lbl">Lab &amp; Tests</span><span class="disc-val">₹ 6,400</span></div>
+            <div class="disc-total">
+              <span class="disc-total-lbl">Total Bill</span>
+              <span class="disc-total-val">₹ 81,120</span>
+            </div>
+            <div class="disc-actions">
+              <button class="action-btn ab-teal" style="flex:1;padding:6px">View Full Bill</button>
+              <button class="btn-p" style="flex:1;padding:6px 10px;font-size:11px;justify-content:center">Process &amp; DC</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="card">
+        <div class="ch">
+          <div><div class="ch-title">Recent Reports</div><div class="ch-sub">Lab, Radiology &amp; Clinical</div></div>
+          <button class="link-btn">View All</button>
+        </div>
+        <div class="cb">
+          <div class="report-item">
+            <div class="rep-icon" style="background:#FEF2F2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.8" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
+            </div>
+            <div>
+              <div class="rep-name">Blood Sugar Report</div>
+              <div class="rep-meta">Arjun Rawal · PT-0041 · Pathology</div>
+            </div>
+            <div class="rep-right">
+              <span class="rep-status b-red badge">High</span>
+              <div style="font-size:10px;color:var(--gray-400);margin-top:3px">10 Mar 2026</div>
+            </div>
+          </div>
+          <div class="report-item">
+            <div class="rep-icon" style="background:var(--green-bg)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div>
+              <div class="rep-name">ECG Report</div>
+              <div class="rep-meta">Geeta Singh · PT-0036 · Cardiology</div>
+            </div>
+            <div class="rep-right">
+              <span class="rep-status b-green badge">Normal</span>
+              <div style="font-size:10px;color:var(--gray-400);margin-top:3px">11 Mar 2026</div>
+            </div>
+          </div>
+          <div class="report-item">
+            <div class="rep-icon" style="background:var(--orange-bg)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="1.8" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div>
+              <div class="rep-name">CBC — Complete Blood Count</div>
+              <div class="rep-meta">Meena Sharma · PT-0038 · Pathology</div>
+            </div>
+            <div class="rep-right">
+              <span class="rep-status b-orange badge">Review</span>
+              <div style="font-size:10px;color:var(--gray-400);margin-top:3px">12 Mar 2026</div>
+            </div>
+          </div>
+          <div class="report-item">
+            <div class="rep-icon" style="background:var(--blue-bg)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </div>
+            <div>
+              <div class="rep-name">Chest X-Ray</div>
+              <div class="rep-meta">Amit Verma · PT-0037 · Radiology</div>
+            </div>
+            <div class="rep-right">
+              <span class="rep-status b-red badge">Critical</span>
+              <div style="font-size:10px;color:var(--gray-400);margin-top:3px">14 Mar 2026</div>
+            </div>
+          </div>
+          <div class="report-item">
+            <div class="rep-icon" style="background:var(--purple-bg)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="1.8" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+            </div>
+            <div>
+              <div class="rep-name">MRI Brain Scan</div>
+              <div class="rep-meta">Priya Mehta · PT-0039 · Neurology</div>
+            </div>
+            <div class="rep-right">
+              <span class="rep-status b-blue badge">Pending</span>
+              <div style="font-size:10px;color:var(--gray-400);margin-top:3px">15 Mar 2026</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVITY TIMELINE -->
+      <div class="card">
+        <div class="ch">
+          <div><div class="ch-title">Today's Activity</div><div class="ch-sub">Real-time ward events</div></div>
+        </div>
+        <div class="cb">
+          <div class="tl-row">
+            <div class="tl-time">10:30</div>
+            <div class="tl-dot tl-t" style="background:var(--teal)"></div>
+            <div><div class="tl-name">Arjun Rawal — Blood Sugar Test</div><div class="tl-desc">Lab Room 2 · Dr. Riya Sharma · Pathology</div></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-time">09:45</div>
+            <div class="tl-dot tl-o" style="background:var(--orange)"></div>
+            <div><div class="tl-name">Meena Sharma — Discharge Initiated</div><div class="tl-desc">Ward A02 · Final bill generated · ₹19,640</div></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-time">09:15</div>
+            <div class="tl-dot tl-r" style="background:var(--red)"></div>
+            <div><div class="tl-name">Amit Verma — Critical Alert</div><div class="tl-desc">Ward B08 · ICU transferred · Dr. Anil Mehta</div></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-time">08:50</div>
+            <div class="tl-dot tl-b" style="background:var(--blue)"></div>
+            <div><div class="tl-name">Rahul Kumar — Pre-discharge Review</div><div class="tl-desc">Ward A04 · Cleared for discharge · Dr. Priya Nair</div></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-time">08:20</div>
+            <div class="tl-dot tl-t" style="background:var(--teal)"></div>
+            <div><div class="tl-name">Heparin Stock — Low Alert</div><div class="tl-desc">Pharmacy · 88% consumed · Reorder triggered</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+</div>
+
+</body>
+</html>
